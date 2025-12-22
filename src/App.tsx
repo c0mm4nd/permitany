@@ -310,22 +310,22 @@ function PermitBuilder() {
     setCalldata(null)
 
     if (!isConnected || !address) {
-      setStatus('请先连接钱包')
+      setStatus('Please connect wallet first')
       return
     }
 
     if (!walletClient) {
-      setStatus('等待钱包客户端加载...')
+      setStatus('Waiting for wallet client to load...')
       return
     }
 
     if (!isAddress(form.verifyingContract) || !isAddress(form.spender)) {
-      setStatus('请填写有效的合约地址和 spender')
+      setStatus('Please provide valid contract address and spender')
       return
     }
 
     if (!isAddress(form.owner || address)) {
-      setStatus('Owner 地址无效')
+      setStatus('Invalid owner address')
       return
     }
 
@@ -358,9 +358,9 @@ function PermitBuilder() {
       setSignature(signed)
       setSignatureParts({ r: parsed.r, s: parsed.s, v })
       setCalldata(callData)
-      setStatus('签名成功，已生成 permitData bytecode')
+      setStatus('Signature successful, permitData bytecode generated')
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : '签名失败')
+      setStatus(error instanceof Error ? error.message : 'Signature failed')
     } finally {
       setIsSigning(false)
     }
@@ -368,16 +368,16 @@ function PermitBuilder() {
 
   const fetchNonce = async () => {
     if (!rpcEndpoint) {
-      setStatus('需要 RPC 端点来读取 nonce')
+      setStatus('RPC endpoint required to fetch nonce')
       return
     }
     if (!isAddress(form.verifyingContract)) {
-      setStatus('请先填写合法的合约地址')
+      setStatus('Please provide valid contract address')
       return
     }
     const ownerAddress = (form.owner || address) as Address
     if (!isAddress(ownerAddress || '')) {
-      setStatus('请提供合法的 owner 地址')
+      setStatus('Please provide valid owner address')
       return
     }
 
@@ -391,9 +391,9 @@ function PermitBuilder() {
         args: [ownerAddress],
       })
       setForm((prev) => ({ ...prev, nonce: value.toString() }))
-      setStatus('已从链上读取 nonce')
+      setStatus('Nonce fetched from chain')
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : '读取 nonce 失败')
+      setStatus(error instanceof Error ? error.message : 'Failed to fetch nonce')
     } finally {
       setIsFetchingNonce(false)
     }
@@ -401,11 +401,11 @@ function PermitBuilder() {
 
   const fetchTokenName = async () => {
     if (!rpcEndpoint) {
-      setStatus('需要 RPC 端点来读取 token name')
+      setStatus('RPC endpoint required to fetch token name')
       return
     }
     if (!isAddress(form.verifyingContract)) {
-      setStatus('请先填写合法的合约地址')
+      setStatus('Please provide valid contract address')
       return
     }
 
@@ -418,9 +418,9 @@ function PermitBuilder() {
         functionName: 'name',
       })
       setForm((prev) => ({ ...prev, tokenName: name }))
-      setStatus('已从合约读取 name')
+      setStatus('Token name fetched from contract')
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : '读取 name 失败')
+      setStatus(error instanceof Error ? error.message : 'Failed to fetch name')
     } finally {
       setIsFetchingName(false)
     }
@@ -430,23 +430,36 @@ function PermitBuilder() {
     <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10">
       <header className="flex flex-col gap-4 rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 shadow-2xl shadow-blue-900/30 md:flex-row md:items-center md:justify-between">
         <div className="space-y-2">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-300/80">Permit Composer</p>
-          <h1 className="text-3xl font-bold text-slate-50">任意链、任意合约的 Permit 一站式生成器</h1>
+          <div className="flex items-center gap-3">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-300/80">Permit Composer</p>
+            <a
+              href="https://github.com/c0mm4nd/permitany"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 rounded-lg bg-slate-800/60 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:bg-slate-700/80 hover:text-slate-100"
+            >
+              <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" />
+              </svg>
+              GitHub
+            </a>
+          </div>
+          <h1 className="text-3xl font-bold text-slate-50">Universal Permit Generator for Any Chain & Contract</h1>
           <p className="text-sm text-slate-300">
-            选择 ERC 版本、链和合约，输入字段后连接钱包即可生成签名与 permitData calldata，直接用于 Vercel 部署。
+            A fallback solution when official DApp frontends are unavailable or inaccessible. Generate ERC-2612/DAI-style permit signatures for any chain and contract.
           </p>
         </div>
         <div className="flex items-center gap-3">
           {isConnected ? (
             <>
               <div className="rounded-full bg-slate-800 px-4 py-2 text-sm text-slate-100">
-                已连接 {shorten(address || '')}
+                Connected {shorten(address || '')}
               </div>
               <button
                 onClick={() => disconnect()}
                 className="rounded-lg bg-slate-700 px-3 py-2 text-sm font-medium text-slate-100 transition hover:bg-slate-600"
               >
-                断开
+                Disconnect
               </button>
             </>
           ) : (
@@ -455,7 +468,7 @@ function PermitBuilder() {
               disabled={!connectors.length}
               className="rounded-lg bg-gradient-to-r from-blue-500 to-cyan-400 px-4 py-2 text-sm font-semibold text-slate-900 shadow-lg transition hover:from-blue-400 hover:to-cyan-300"
             >
-              {isConnecting ? '连接中...' : connectors.length ? '连接钱包' : '未检测到钱包'}
+              {isConnecting ? 'Connecting...' : connectors.length ? 'Connect Wallet' : 'No Wallet Detected'}
             </button>
           )}
         </div>
@@ -466,19 +479,19 @@ function PermitBuilder() {
           <section className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 shadow-xl shadow-slate-900/40">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label title="ERC 版本" />
+                <Label title="ERC Version" />
                 <select
                   value={permitType}
                   onChange={(e) => setPermitType(e.target.value as PermitType)}
                   className="w-full rounded-lg border border-slate-700/80 bg-slate-800/60 px-3 py-2 text-slate-100 shadow-inner outline-none transition focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
                 >
-                  <option value="erc2612">ERC-2612 标准 Permit</option>
-                  <option value="dai">DAI 型 Permit (allowed)</option>
+                  <option value="erc2612">ERC-2612 Standard Permit</option>
+                  <option value="dai">DAI-style Permit (allowed)</option>
                 </select>
               </div>
 
               <div className="space-y-2">
-                <Label title="预设链" hint="可选任意链或自定义" />
+                <Label title="Preset Chain" hint="Select any chain or custom" />
                 <select
                   value={chainSelectValue}
                   onChange={(e) => {
@@ -503,7 +516,7 @@ function PermitBuilder() {
                       {chain.name} (chainId {chain.chainId})
                     </option>
                   ))}
-                  <option value="custom">自定义链</option>
+                  <option value="custom">Custom Chain</option>
                 </select>
               </div>
             </div>
@@ -519,16 +532,16 @@ function PermitBuilder() {
                 />
               </div>
               <div className="space-y-2">
-                <Label title="链名称 (自定义)" />
+                <Label title="Chain Name (Custom)" />
                 <input
                   value={form.chainName}
                   onChange={(e) => setForm((prev) => ({ ...prev, chainName: e.target.value }))}
-                  placeholder="例如 Base / Custom"
+                  placeholder="e.g. Base / Custom"
                   className="w-full rounded-lg border border-slate-700/80 bg-slate-800/60 px-3 py-2 text-slate-100 outline-none transition focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
                 />
               </div>
               <div className="space-y-2">
-                <Label title="RPC URL" hint="用于读 nonce" />
+                <Label title="RPC URL" hint="For reading nonce" />
                 <input
                   value={form.rpcUrl}
                   onChange={(e) => setForm((prev) => ({ ...prev, rpcUrl: e.target.value }))}
@@ -542,7 +555,7 @@ function PermitBuilder() {
           <section className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 shadow-xl shadow-slate-900/40">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label title="Token / 合约名称 (domain.name)" />
+                <Label title="Token / Contract Name (domain.name)" />
                 <div className="flex gap-3">
                   <input
                     value={form.tokenName}
@@ -554,12 +567,12 @@ function PermitBuilder() {
                     disabled={isFetchingName}
                     className="whitespace-nowrap rounded-lg bg-slate-700 px-3 py-2 text-sm font-medium text-slate-100 transition hover:bg-slate-600 disabled:opacity-50"
                   >
-                    {isFetchingName ? '查询中' : '读取链上'}
+                    {isFetchingName ? 'Fetching...' : 'Fetch On-Chain'}
                   </button>
                 </div>
               </div>
               <div className="space-y-2">
-                <Label title="Domain version" hint="默认 1" />
+                <Label title="Domain version" hint="Default: 1" />
                 <input
                   value={form.tokenVersion}
                   onChange={(e) => setForm((prev) => ({ ...prev, tokenVersion: e.target.value }))}
@@ -570,7 +583,7 @@ function PermitBuilder() {
 
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label title="合约地址 verifyingContract" />
+                <Label title="Contract Address (verifyingContract)" />
                 <input
                   value={form.verifyingContract}
                   onChange={(e) => setForm((prev) => ({ ...prev, verifyingContract: e.target.value }))}
@@ -579,7 +592,7 @@ function PermitBuilder() {
                 />
               </div>
               <div className="space-y-2">
-                <Label title="Spender 地址" />
+                <Label title="Spender Address" />
                 <input
                   value={form.spender}
                   onChange={(e) => setForm((prev) => ({ ...prev, spender: e.target.value }))}
@@ -591,7 +604,7 @@ function PermitBuilder() {
 
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label title="Owner 地址" hint="默认取当前钱包" />
+                <Label title="Owner Address" hint="Defaults to current wallet" />
                 <input
                   value={form.owner}
                   onChange={(e) => setForm((prev) => ({ ...prev, owner: e.target.value }))}
@@ -612,7 +625,7 @@ function PermitBuilder() {
                     disabled={isFetchingNonce}
                     className="whitespace-nowrap rounded-lg bg-slate-700 px-3 py-2 text-sm font-medium text-slate-100 transition hover:bg-slate-600 disabled:opacity-50"
                   >
-                    {isFetchingNonce ? '查询中' : '读取链上'}
+                    {isFetchingNonce ? 'Fetching...' : 'Fetch On-Chain'}
                   </button>
                 </div>
               </div>
@@ -621,7 +634,7 @@ function PermitBuilder() {
             {permitType === 'erc2612' ? (
               <div className="mt-4 grid gap-4 md:grid-cols-3">
                 <div className="space-y-2 md:col-span-2">
-                  <Label title="授权数量 value" hint={form.humanReadable ? '人类可读，自动按 decimals 转换' : '直接输入 uint256'} />
+                  <Label title="Approval Amount (value)" hint={form.humanReadable ? 'Human readable, auto-converted by decimals' : 'Direct uint256 input'} />
                   <div className="flex gap-3">
                     <input
                       value={form.humanReadable ? form.amount : form.valueRaw}
@@ -637,7 +650,7 @@ function PermitBuilder() {
                       onClick={() => setForm((prev) => ({ ...prev, humanReadable: !prev.humanReadable }))}
                       className="whitespace-nowrap rounded-lg bg-slate-700 px-3 py-2 text-xs font-semibold text-slate-100 transition hover:bg-slate-600"
                     >
-                      {form.humanReadable ? '切换为 raw' : '切换为可读'}
+                      {form.humanReadable ? 'Switch to Raw' : 'Switch to Readable'}
                     </button>
                   </div>
                 </div>
@@ -653,7 +666,7 @@ function PermitBuilder() {
               </div>
             ) : (
               <div className="mt-4 space-y-2">
-                <Label title="允许状态" hint="DAI Permit 使用 allowed 布尔值" />
+                <Label title="Allowed Status" hint="DAI Permit uses allowed boolean" />
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => setForm((prev) => ({ ...prev, allowed: true }))}
@@ -677,7 +690,7 @@ function PermitBuilder() {
 
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label title="Deadline / Expiry (秒级时间戳)" />
+                <Label title="Deadline / Expiry (Unix timestamp)" />
                 <input
                   value={permitType === 'erc2612' ? form.deadline : form.expiry}
                   onChange={(e) =>
@@ -689,7 +702,7 @@ function PermitBuilder() {
                 />
               </div>
               <div className="space-y-2">
-                <Label title="当前 chainId" />
+                <Label title="Current chainId" />
                 <div className="flex items-center gap-2 rounded-lg border border-slate-800/80 bg-slate-800/40 px-3 py-2 text-sm text-slate-200">
                   <span>{chainConfig.name}</span>
                   <span className="text-slate-500">/</span>
@@ -703,14 +716,14 @@ function PermitBuilder() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-lg font-semibold text-slate-100">EIP-712 Typed Data</h3>
-                <p className="text-sm text-slate-400">随时校验签名输入，确保 domain 与 message 完整。</p>
+                <p className="text-sm text-slate-400">Verify signature input at any time, ensure domain and message are complete.</p>
               </div>
               <button
                 onClick={handleSign}
                 disabled={isSigning || !isConnected}
                 className="rounded-lg bg-gradient-to-r from-blue-500 to-cyan-400 px-4 py-2 text-sm font-semibold text-slate-900 shadow-lg transition hover:from-blue-400 hover:to-cyan-300 disabled:opacity-60"
               >
-                {isSigning ? '签名中...' : isConnected ? '签名' : '请先连接钱包'}
+                {isSigning ? 'Signing...' : isConnected ? 'Sign' : 'Connect Wallet First'}
               </button>
             </div>
 
@@ -731,36 +744,36 @@ function PermitBuilder() {
 
         <aside className="space-y-6">
           <section className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 shadow-xl shadow-slate-900/40">
-            <h3 className="text-lg font-semibold text-slate-100">输出与调试</h3>
+            <h3 className="text-lg font-semibold text-slate-100">Output & Debug</h3>
             <div className="mt-4 space-y-3 text-sm text-slate-200">
               <div className="rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
-                <p className="text-xs uppercase tracking-wide text-slate-400">状态</p>
-                <p className="mt-1 text-sm text-blue-200">{status || '填写信息后签名获取结果'}</p>
+                <p className="text-xs uppercase tracking-wide text-slate-400">Status</p>
+                <p className="mt-1 text-sm text-blue-200">{status || 'Fill in info and sign to get results'}</p>
               </div>
               <div className="rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
-                <p className="text-xs uppercase tracking-wide text-slate-400">签名</p>
-                <p className="mt-1 break-words text-xs text-emerald-200">{signature || '尚未签名'}</p>
+                <p className="text-xs uppercase tracking-wide text-slate-400">Signature</p>
+                <p className="mt-1 break-words text-xs text-emerald-200">{signature || 'Not signed yet'}</p>
               </div>
               <div className="rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
                 <p className="text-xs uppercase tracking-wide text-slate-400">v / r / s</p>
                 <p className="mt-1 text-xs text-amber-200">
-                  {signatureParts ? `v=${signatureParts.v}, r=${signatureParts.r}, s=${signatureParts.s}` : '等待签名'}
+                  {signatureParts ? `v=${signatureParts.v}, r=${signatureParts.r}, s=${signatureParts.s}` : 'Awaiting signature'}
                 </p>
               </div>
               <div className="rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
                 <p className="text-xs uppercase tracking-wide text-slate-400">permitData calldata</p>
-                <p className="mt-1 break-words text-[11px] text-cyan-200">{calldata || '签名后自动生成'} </p>
+                <p className="mt-1 break-words text-[11px] text-cyan-200">{calldata || 'Auto-generated after signing'} </p>
               </div>
             </div>
           </section>
 
           <section className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 shadow-xl shadow-slate-900/40">
-            <h3 className="text-lg font-semibold text-slate-100">使用提示</h3>
+            <h3 className="text-lg font-semibold text-slate-100">Usage Tips</h3>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-300">
-              <li>确保 chainId、domain.name、version 与目标合约一致，否则签名会被拒绝。</li>
-              <li>DAI 型 Permit 使用 allowed(bool) + expiry，请与合约 ABI 对齐。</li>
-              <li>如合约 decimals 不为 18，请修改 decimals 或切换为 raw 输入。</li>
-              <li>「读取链上」需要有效 RPC，适配任意自定义链。</li>
+              <li>Ensure chainId, domain.name, and version match the target contract, or signature will be rejected.</li>
+              <li>DAI-style Permit uses allowed(bool) + expiry, please align with contract ABI.</li>
+              <li>If contract decimals is not 18, modify decimals or switch to raw input.</li>
+              <li>"Fetch On-Chain" requires valid RPC, supports any custom chain.</li>
             </ul>
           </section>
         </aside>
